@@ -9,19 +9,28 @@ Este proyecto contiene la configuración para ejecutar Keycloak con Docker Compo
 
 ## Inicio rápido
 
-Para iniciar Keycloak, ejecuta:
+1. Copia `.env.example` a `.env` y completa las contraseñas:
 
-```bash
-docker-compose up -d
-```
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Inicia Keycloak:
+
+   ```bash
+   docker-compose up -d
+   ```
+
+> Las credenciales ya no están hardcodeadas en `docker-compose.yml`: se leen de
+> variables de entorno (`.env` en local, panel de Coolify en el servidor).
 
 ## Acceso
 
 Una vez que Keycloak esté corriendo, puedes acceder a:
 
-- **Consola de administración**: http://localhost:8080
-- **Usuario administrador**: `admin`
-- **Contraseña**: `admin`
+- **Consola de administración**: http://localhost:8002
+- **Usuario administrador**: el valor de `KEYCLOAK_ADMIN` (por defecto `admin`)
+- **Contraseña**: el valor de `KEYCLOAK_ADMIN_PASSWORD`
 
 ## Comandos útiles
 
@@ -51,16 +60,40 @@ Para desplegar este proyecto en Coolify:
    - Coolify detectará automáticamente el `docker-compose.yml`
    - Configura las variables de entorno necesarias (puedes usar `.env.example` como referencia)
 
-3. **Variables de entorno importantes en Coolify**:
-   - `KEYCLOAK_ADMIN`: Usuario administrador
-   - `KEYCLOAK_ADMIN_PASSWORD`: Contraseña del administrador (cambiar en producción)
-   - `POSTGRES_PASSWORD`: Contraseña de PostgreSQL (cambiar en producción)
-   - `KC_HOSTNAME`: Tu dominio (si tienes uno configurado)
+3. **Variables de entorno en Coolify** (Project > Environment Variables).
+   Coolify detecta los `${...}` del `docker-compose.yml` y los muestra editables.
+
+   Requeridas (sin valor por defecto):
+
+   | Variable | Descripción |
+   |---|---|
+   | `KEYCLOAK_ADMIN_PASSWORD` | Contraseña del admin de Keycloak |
+   | `POSTGRES_PASSWORD` | Contraseña de PostgreSQL (la usan ambos servicios) |
+
+   Opcionales (tienen valor por defecto en el compose):
+
+   | Variable | Default |
+   |---|---|
+   | `KEYCLOAK_ADMIN` | `admin` |
+   | `POSTGRES_USER` | `keycloak` |
+   | `POSTGRES_DB` | `keycloak` |
+   | `KC_HOSTNAME_URL` | `https://auth.minoil.com.bo` |
+   | `KC_HOSTNAME_ADMIN_URL` | `https://auth.minoil.com.bo` |
+   | `KC_PROXY` | `edge` |
+   | `KC_HOSTNAME_STRICT` | `true` |
+   | `KC_HOSTNAME_STRICT_HTTPS` | `true` |
+   | `KC_HTTP_ENABLED` | `false` |
+
+   ⚠️ `POSTGRES_PASSWORD` solo se aplica al crear la base por primera vez. Si ya
+   desplegaste con la contraseña vieja, cambiarla en Coolify no la cambia dentro
+   del volumen `postgres_data`: hay que cambiarla con `ALTER USER` en Postgres o
+   borrar el volumen (se pierden los datos).
 
 ## Nota de seguridad
 
 ⚠️ **IMPORTANTE**: 
+- Nunca commitees el archivo `.env` (ya está en `.gitignore`)
 - Cambia todas las contraseñas por defecto antes de usar en producción
-- Configura `KC_HOSTNAME` con tu dominio si tienes SSL/HTTPS
+- Configura `KC_HOSTNAME_URL` con tu dominio si tienes SSL/HTTPS
 - Considera usar `KC_HOSTNAME_STRICT=true` y `KC_HOSTNAME_STRICT_HTTPS=true` en producción
 
