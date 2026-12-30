@@ -1,15 +1,8 @@
-
-version: '3.8'
-
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:21.1.1
     container_name: keycloak
     environment:
-      # Administrador
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-
       # Base de datos PostgreSQL
       KC_DB: postgres
       KC_DB_USERNAME: keycloak
@@ -20,24 +13,18 @@ services:
 
       # Dominio y proxy
       KC_PROXY: edge
-      KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME_URL: https://auth.minoil.com.bo
       KC_HOSTNAME_ADMIN_URL: https://auth.minoil.com.bo
       KC_HOSTNAME_STRICT: "true"
       KC_HOSTNAME_STRICT_HTTPS: "true"
       KC_HTTP_ENABLED: "true"
-
     ports:
       - "8002:8080"
-
     depends_on:
       - postgres
-
     command: start
-
     networks:
       - keycloak-network
-
     restart: unless-stopped
 
   postgres:
@@ -47,13 +34,10 @@ services:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: keycloak
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     networks:
       - keycloak-network
-
     restart: unless-stopped
 
 volumes:
