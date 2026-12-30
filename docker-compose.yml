@@ -5,35 +5,33 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:21.1.1
     container_name: keycloak
-
     environment:
       # Administrador
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
 
       # Base de datos PostgreSQL
       KC_DB: postgres
       KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_DB_PASSWORD: keycloak
       KC_DB_URL_HOST: postgres
       KC_DB_URL_DATABASE: keycloak
+      KC_DB_URL_PORT: 5432
 
-      # Dominio y proxy inverso
+      # Dominio y proxy
       KC_PROXY: edge
+      KC_PROXY_HEADERS: xforwarded
       KC_HOSTNAME_URL: https://auth.minoil.com.bo
       KC_HOSTNAME_ADMIN_URL: https://auth.minoil.com.bo
       KC_HOSTNAME_STRICT: "true"
       KC_HOSTNAME_STRICT_HTTPS: "true"
-
-      # Traefik gestiona HTTPS
       KC_HTTP_ENABLED: "true"
 
     ports:
       - "8002:8080"
 
     depends_on:
-      postgres:
-        condition: service_healthy
+      - postgres
 
     command: start
 
@@ -42,21 +40,13 @@ services:
 
     restart: unless-stopped
 
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 120s
-
   postgres:
     image: postgres:15-alpine
     container_name: keycloak-postgres
-
     environment:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: keycloak
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -65,13 +55,6 @@ services:
       - keycloak-network
 
     restart: unless-stopped
-
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
 
 volumes:
   postgres_data:
