@@ -2,6 +2,7 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
     container_name: keycloak
+    mem_limit: 1536m
     environment:
       # Base de datos PostgreSQL
       KC_DB: postgres
@@ -11,12 +12,10 @@ services:
       KC_DB_URL_DATABASE: keycloak
       KC_DB_URL_PORT: 5432
 
-      # Dominio y proxy
-      KC_PROXY: edge
-      KC_HOSTNAME_URL: https://auth.minoil.com.bo
-      KC_HOSTNAME_ADMIN_URL: https://auth.minoil.com.bo
+      # Dominio y proxy (Keycloak 26)
+      KC_HOSTNAME: https://auth.minoil.com.bo
       KC_HOSTNAME_STRICT: "true"
-      KC_HOSTNAME_STRICT_HTTPS: "true"
+      KC_PROXY_HEADERS: xforwarded
       KC_HTTP_ENABLED: "true"
     ports:
       - "8002:8080"
